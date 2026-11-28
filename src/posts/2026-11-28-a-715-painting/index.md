@@ -257,6 +257,8 @@ The finished one is AI-made in every literal sense. Claude wrote all the code, a
 
 [Plate XIII.](#plate-xiii) *Every step, in order.*
 
+There's a [thread on X](https://x.com/elliotbnvl/status/2126762428503388566) with the videos and more of the steps.
+
 *All 350 are laid out below. Pick a print or drag through them. The loupe works on the prints, and on the desk.*
 
 <div class="jx" id="explore" data-base="media/explore/" hidden></div>
