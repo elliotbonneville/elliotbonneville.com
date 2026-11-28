@@ -65,7 +65,7 @@ html.opening .page-opening{position:fixed;inset:0;z-index:2;display:grid;align-c
 .pool{display:none}
 .scene.live .pool{display:block;position:fixed;inset:0;pointer-events:none;z-index:0;mix-blend-mode:multiply;background:radial-gradient(150% 140% at 18% 4%,#fff 0%,rgb(224,204,189) 30%,rgb(204,178,158) 62%,rgb(184,153,133) 100%)}
 /* The leaf's own box is the sheet's nominal rectangle; --over is how far the sheet runs on past it at the sides. */
-.leaf{--over:0px;max-width:630px;margin:44px auto;padding:78px clamp(44px,8vw,96px) 136px clamp(58px,11vw,138px);background:var(--sheet);box-shadow:0 1px 1px rgba(0,0,0,.5),5px 9px 22px rgba(0,0,0,.45)}
+.leaf{--over:0px;--margin-right:clamp(44px,8vw,96px);max-width:630px;margin:44px auto;padding:78px clamp(44px,8vw,96px) 136px clamp(58px,11vw,138px);background:var(--sheet);box-shadow:0 1px 1px rgba(0,0,0,.5),5px 9px 22px rgba(0,0,0,.45)}
 article{position:relative;z-index:1;font:var(--size)/var(--lead) "Stonebrook",Georgia,serif;color:var(--ink);overflow-wrap:break-word}
 ::selection{background:rgba(180,48,29,.22)}
 header{position:relative;margin:0}
@@ -107,13 +107,20 @@ hr.tail{width:200px;height:124px;margin:0 auto;background:none}
 .notes li{margin-bottom:12px;padding-left:2em;text-indent:-2em}
 .notes .mk{width:2em}
 .notes li:target{outline:1px solid #907353;outline-offset:4px}
-.inspect-ink,.end-tools,.lens-bar,.ink-lens{display:none}
+.inspect-ink,.end-tools,.loupe-rail,.lens-bar,.ink-lens{display:none}
 .inspect-short{display:none}
 @media screen{
   html.can-inspect.reader-tools .end-tools{display:block;position:relative;z-index:1;text-align:center;height:0}
   html.can-inspect.reader-tools .inspect-ink{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:2px 4px;border:0;background:transparent;color:var(--indigo);font:italic calc(var(--size) * .9)/1.2 "Stonebrook",Georgia,serif;cursor:zoom-in}
   .end-tools .inspect-ink{transform:translateY(14px)}
   header .inspect-ink{position:absolute;right:0;top:-4px}
+  /* The glass stays in reach. When neither written button is on screen (reader.js), a small one
+     floats in the sheet's right margin: a rail of no height that keeps to the top of the window. */
+  html.can-inspect.reader-tools .loupe-rail{display:flex;justify-content:flex-end;position:sticky;top:14px;z-index:3;height:0;margin-right:calc(2px - var(--margin-right));pointer-events:none}
+  html.can-inspect.reader-tools .inspect-ink.afloat{flex:none;justify-content:center;width:38px;height:38px;min-height:0;padding:0;border:1px solid #917958;border-radius:50%;background:#f4ebd6;box-shadow:0 2px 8px #31231b44;opacity:0;visibility:hidden;transition:opacity .18s linear,visibility 0s linear .18s}
+  html.loupe-afloat.can-inspect.reader-tools .inspect-ink.afloat{pointer-events:auto;opacity:1;visibility:visible;transition:opacity .18s linear}
+  html.can-inspect.reader-tools .inspect-ink.afloat[aria-pressed="true"]{background:#e6d8b8;box-shadow:inset 0 1px 4px #31231b66}
+  .inspect-ink.afloat img{width:26px;height:26px}
   .inspect-ink img{display:block;flex:none}
   .inspect-ink:focus-visible,.lens-bar button:focus-visible{outline:2px solid var(--indigo);outline-offset:3px}
   .lens-bar:not([hidden]){position:fixed;z-index:5;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:14px;white-space:nowrap;padding:4px 5px 4px 14px;border:1px solid #917958;border-radius:24px;background:#f4ebd6;color:var(--ink);box-shadow:0 2px 8px #31231b44;font:14px Georgia,serif}
@@ -130,7 +137,7 @@ hr.tail{width:200px;height:124px;margin:0 auto;background:none}
   .ink-lens canvas{display:block;width:100%;height:100%}
 }
 @media screen and (min-width:1000px){
-  .leaf.with-notes{--note-width:clamp(168px,16vw,218px);--note-gap:32px;padding-left:clamp(72px,8vw,112px);padding-right:calc(var(--note-gap) + var(--note-width) + 40px)}
+  .leaf.with-notes{--note-width:clamp(168px,16vw,218px);--note-gap:32px;--margin-right:calc(var(--note-gap) + var(--note-width) + 40px);padding-left:clamp(72px,8vw,112px);padding-right:calc(var(--note-gap) + var(--note-width) + 40px)}
   .with-notes article{display:grid;grid-template-columns:100% var(--note-width);column-gap:var(--note-gap);align-items:start}
   .with-notes article>:not(.notes){grid-column:1;grid-row:var(--note-row,auto) / span var(--note-span,1)}
   .notes,.notes ol{display:contents}
@@ -161,11 +168,13 @@ hr.ink{background:none}
 @media (max-width:700px){
 .scene.live .pool{display:none}
 :root{--lead:30px;--size:22px}
-.leaf{--over:14px;max-width:none;margin:10px 0 12px;padding:40px 16px 76px 21px;box-shadow:none}
+.leaf{--over:14px;--margin-right:16px;max-width:none;margin:10px 0 12px;padding:40px 16px 76px 21px;box-shadow:none}
 h1{font-size:35px}
 p.first .initial{font-size:88px;line-height:71px;padding:11px 0 6px;margin:5px 11px 0 0}
 p.versal .initial{font-size:49px;line-height:44px;padding:3px 0 0;margin:2px 9px 0 0}
 pre{font-size:12px;line-height:18px;padding-left:.8em}
+html.can-inspect.reader-tools .loupe-rail{top:calc(100vh - 66px);top:calc(100dvh - 66px);margin-right:calc(10px - var(--margin-right))}
+html.can-inspect.reader-tools .inspect-ink.afloat{width:44px;height:44px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (max-width:370px){
@@ -199,7 +208,8 @@ if (pageProgram) {
 </div>
 <div class="scene">
 <div class="pool" aria-hidden="true"></div>
-<main class="leaf" data-seed="2935311612" data-age="0.0075" data-ornaments="ornaments.bin" data-desk="/desk/">
+<main class="leaf" data-seed="2935311612" data-age="0.0078" data-ornaments="ornaments.bin" data-desk="/desk/">
+<div class="loupe-rail"><button type="button" class="inspect-ink afloat" aria-label="Inspect the ink" aria-controls="manuscript-lens" aria-pressed="false"><img src="/pkg/ink-loupe.webp" width="30" height="30" alt="" draggable="false"></button></div>
 <article>
 <header>
 <p class="home"><a href="/">Elliot Bonneville</a></p>

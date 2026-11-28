@@ -77,13 +77,16 @@ function inkLoupe(leaf) {
   const toggles = [...document.querySelectorAll(".inspect-ink")];
   const root = document.documentElement;
   let ctx, opener, drag, frame = 0, x = 0, y = 0;
-  let lastPaint = "", optics, loadingOptics;
+  let lastPaint = "", optics, loadingOptics, pictures, loadingPictures;
   const clamp = (v, lo, hi) => Math.min(Math.max(lo, hi), Math.max(lo, v));
+  // The glass may rest anywhere on the scene: the sheet, the desk it lies on, a print laid on the desk.
+  // (The program draws the sheet for it; pictures.js lays the wood and the pictures in.)
+  const scene = leaf.closest(".scene") || leaf;
 
   function paint() {
     frame = 0;
     if (!opener || !optics) return;
-    const paper = leaf.getBoundingClientRect();
+    const paper = scene.getBoundingClientRect();
     const size = lens.offsetWidth;
     const glass = lens.clientWidth;
     const span = glass / optics.sourceZoom;
@@ -105,9 +108,16 @@ function inkLoupe(leaf) {
     const scale = pixels / span;
     const key = [Math.round((x - paper.left)*scale), Math.round((y - paper.top)*scale), pixels, paper.width, paper.height].join("/");
     if (key === lastPaint) { lens.style.visibility = "visible"; return; }
-    if (window.scriptorium?.inspect_ink(ctx, x, y, span, optics.draw)) {
-      lastPaint = key;
+    // What the post embeds is drawn into the magnified scene first, so the glass bends it with the ink.
+    let moving = false;
+    const draw = pictures && optics.draw ? (gl, side, lampX, lampY, cropX, cropY) => {
+      moving = pictures.paint(gl, side, x, y, span, cropX, cropY);
+      return optics.draw(gl, side, lampX, lampY, cropX, cropY);
+    } : optics.draw;
+    if (window.scriptorium?.inspect_ink(ctx, x, y, span, draw)) {
+      lastPaint = moving ? "" : key;
       lens.style.visibility = "visible";
+      if (moving) schedule();
     } else {
       lens.style.visibility = "hidden";
       if (!root.classList.contains("can-inspect")) close();
@@ -115,6 +125,7 @@ function inkLoupe(leaf) {
     }
   }
   function schedule() { if (opener && !frame) frame = requestAnimationFrame(paint); }
+  function repaint() { lastPaint = ""; schedule(); }
   function aim(px, py) { x = px; y = py; schedule(); }
   function close() {
     if (!opener) return;
@@ -125,12 +136,14 @@ function inkLoupe(leaf) {
     frame = 0;
     lens.hidden = bar.hidden = true;
     toggles.forEach(b => b.setAttribute("aria-pressed", "false"));
+    root.classList.remove("inspecting");
     canvas.width = canvas.height = 0;
     optics?.release?.();
+    pictures?.release();
     button.focus({preventScroll:true});
   }
-  function open(button) {
-    if (opener) { close(); return; }
+  function open(button, at) {
+    if (opener) { if (at) aim(at.x, at.y); else close(); return; }
     if (!window.scriptorium?.inspect_ink || !root.classList.contains("can-inspect")) return;
     ctx ||= canvas.getContext("2d");
     if (!ctx) return;
@@ -141,16 +154,41 @@ function inkLoupe(leaf) {
       return {sourceZoom:3};
     });
     loadingOptics.then(glass => { optics = glass; schedule(); });
+    loadingPictures ||= import("./pictures.js").then(m => m.createPictures(leaf, repaint)).catch(() => null);
+    loadingPictures.then(seen => { pictures = seen; repaint(); });
     toggles.forEach(b => b.setAttribute("aria-pressed", "true"));
+    root.classList.add("inspecting");
     lens.hidden = bar.hidden = false;
     lens.style.visibility = "hidden";
     lastPaint = "";
     const first = leaf.querySelector(".first .initial")?.getBoundingClientRect();
-    if (first && first.bottom > 0 && first.top < innerHeight) aim(first.left + first.width/2, first.top + first.height/2);
+    if (at) aim(at.x, at.y);
+    else if (first && first.bottom > 0 && first.top < innerHeight) aim(first.left + first.width/2, first.top + first.height/2);
     else aim(innerWidth/2, innerHeight/2);
     closeButton.focus({preventScroll:true});
   }
   toggles.forEach(b => b.addEventListener("click", () => open(b)));
+  // The glass stays in reach: while neither written button is on screen, the small one floats.
+  const afloat = toggles.find(b => b.classList.contains("afloat"));
+  function keepInReach() {
+    if (!afloat) return;
+    const written = toggles.some(b => {
+      if (b === afloat) return false;
+      const box = b.getBoundingClientRect();
+      return box.height > 0 && box.bottom > 0 && box.top < innerHeight;
+    });
+    root.classList.toggle("loupe-afloat", !written);
+  }
+  if (afloat && "IntersectionObserver" in window) {
+    const watch = new IntersectionObserver(keepInReach);
+    toggles.forEach(b => { if (b !== afloat) watch.observe(b); });
+  }
+  // What a post embeds can set the glass down on itself: see pictures.js.
+  window.addEventListener("scriptorium-inspect", e => {
+    const d = e.detail || {};
+    if (d.close) close();
+    else if (Number.isFinite(d.x) && Number.isFinite(d.y)) open(opener || (d.from instanceof HTMLElement ? d.from : toggles[0]), {x:d.x, y:d.y});
+  });
   closeButton.addEventListener("click", close);
   lens.addEventListener("pointerdown", e => {
     drag = {id:e.pointerId, dx:x-e.clientX, dy:y-e.clientY};
@@ -161,10 +199,10 @@ function inkLoupe(leaf) {
     else if (e.pointerType === "mouse") aim(e.clientX, e.clientY);
   });
   lens.addEventListener("lostpointercapture", () => { drag = null; });
-  leaf.addEventListener("pointermove", e => {
+  scene.addEventListener("pointermove", e => {
     if (opener && !drag && e.pointerType === "mouse" && !e.target.closest("button")) aim(e.clientX, e.clientY);
   });
-  leaf.addEventListener("pointerup", e => {
+  scene.addEventListener("pointerup", e => {
     if (opener && e.pointerType !== "mouse" && !e.target.closest("button,a")) aim(e.clientX, e.clientY);
   });
   window.addEventListener("keydown", e => {
@@ -175,8 +213,8 @@ function inkLoupe(leaf) {
   });
   window.addEventListener("scroll", schedule, {passive:true});
   window.addEventListener("resize", schedule);
-  window.addEventListener("scriptorium-layout", () => {lastPaint = ""; schedule();});
-  new MutationObserver(() => { if (opener && !root.classList.contains("can-inspect")) close(); })
+  window.addEventListener("scriptorium-layout", repaint);
+  new MutationObserver(() => { if (opener && !root.classList.contains("can-inspect")) close(); keepInReach(); })
     .observe(root, {attributes:true, attributeFilter:["class"]});
   root.classList.add("reader-tools");
 }

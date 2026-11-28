@@ -25,7 +25,7 @@ h1{font-size:var(--headline,54px);line-height:1.12;margin:8px 0 0}
 header hr.pen{width:38%;margin:20px 0 24px}
 p.first{font-size:33px;line-height:43px;margin:0}
 p.first .initial{font-size:132px;line-height:106px;padding:15px 0 11px;margin:4px 17px 0 0}
-.leaf .notes,.end-tools,header .inspect-ink{display:none!important}
+.leaf .notes,.end-tools,.loupe-rail,header .inspect-ink{display:none!important}
 hr.tail{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:188px;height:84px;margin:0}
 `;
 
