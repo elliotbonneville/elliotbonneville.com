@@ -18,7 +18,7 @@ So I built my own place on the internet. I think at this point it's the fourth i
 
 ## Contact
 
-You can find me on [GitHub](https://github.com/elliotbonneville) or reach out via email at your discretion if you can figure it out from the domain. I'm a Google user. ;)
+You can find me on [GitHub](https://github.com/elliotbonneville) and [X](https://x.com/elliotbnvl), or reach out via email at your discretion if you can figure it out from the domain. I'm a Google user. ;)
 
 ---
 

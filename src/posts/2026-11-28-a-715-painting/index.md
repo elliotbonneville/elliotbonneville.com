@@ -148,7 +148,7 @@ There's no image model anywhere in it. Every version is a Python program that pu
 
 <figure class="pl" id="plate-i" data-plate="I"><div class="row" style="max-width:460px;margin:0 auto"><video src="media/the-making.mp4" poster="media/the-making-poster.jpg" width="720" height="900" controls playsinline preload="none" aria-label="The making of the picture: the first attempt painted stroke by stroke, then every iteration and the note that caused it, ending on the finished heart"></video></div></figure>
 
-[Plate I.](#plate-i) *The whole thing in a minute and a half: every note I sent, every iteration that followed, and the running cost. The music is Gregorian chant sung by The Tudor Consort (CC BY 3.0).*
+[Plate I.](#plate-i) *The whole thing in a minute and a half: every note I sent, every iteration that followed, and the running cost. The music is Gregorian chant sung by The Tudor Consort (CC BY 3.0). There's more in the [thread on X](https://x.com/elliotbnvl/status/2126762428503388566).*
 
 ## What it cost
 
@@ -264,7 +264,7 @@ The finished one is AI-made in every literal sense. Claude wrote all the code, a
 
 [Plate XIII.](#plate-xiii) *Every step, in order.*
 
-There's a [thread on X](https://x.com/elliotbnvl/status/2126762428503388566) with the videos and more of the steps.
+There's a [thread on X](https://x.com/elliotbnvl/status/2126762428503388566) with the videos and more of the steps. I'm [elliotbnvl](https://x.com/elliotbnvl) there.
 
 *All 350 are laid out below. Pick a print or drag through them. The loupe works on the prints, and on the desk.*
 
