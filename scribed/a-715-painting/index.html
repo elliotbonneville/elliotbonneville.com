@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A $715 Painting - Elliot Bonneville</title>
+<meta name="description" content="I spent $715 of Fable 5.2 getting Claude Code to paint one picture, with no image model anywhere in it. 350 iterations over two days.">
+<link rel="canonical" href="https://elliotbonneville.com/a-715-painting/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="A $715 Painting">
+<meta property="og:description" content="I spent $715 of Fable 5.2 getting Claude Code to paint one picture, with no image model anywhere in it. 350 iterations over two days.">
+<meta property="og:url" content="https://elliotbonneville.com/a-715-painting/">
+<meta property="og:site_name" content="Elliot Bonneville">
+<meta property="article:published_time" content="2026-11-28">
+<meta name="theme-color" content="#30241a">
+<meta property="og:image" content="https://elliotbonneville.com/a-715-painting/share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A $715 Painting in manuscript lettering with an illuminated opening initial on vellum, framed by a wooden desk.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="A $715 Painting">
+<meta name="twitter:description" content="I spent $715 of Fable 5.2 getting Claude Code to paint one picture, with no image model anywhere in it. 350 iterations over two days.">
+<meta name="twitter:image" content="https://elliotbonneville.com/a-715-painting/share.jpg">
+<meta name="twitter:image:alt" content="A $715 Painting in manuscript lettering with an illuminated opening initial on vellum, framed by a wooden desk.">
+<link rel="alternate" type="application/rss+xml" title="Elliot Bonneville" href="/rss.xml">
+<link rel="preload" href="/fonts/StonebrookQuill-Plain.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/pkg/page.js">
+<script defer src="/pkg/reader.js"></script>
+<style>
+@font-face{font-family:"Stonebrook";src:url(/fonts/StonebrookQuill-Plain.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Stonebrook";font-style:italic;src:url(/fonts/StonebrookQuill-Italic.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Stonebrook Roman";src:url(/fonts/StonebrookQuill-Roman.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Rowanbeck Uncial";src:url(/fonts/RowanbeckReed-Uncial.woff2) format("woff2");font-display:swap}
+:root{--lead:34px;--size:25px;--ink:#2b211a;--verm:#b4301d;--indigo:#2b3f6e;--azure:#2f5596;--sheet:#e9dfc4;--desk:#30241a;--ground:#b9cccd}
+html{background:var(--desk);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0}
+.page-opening{display:none}
+@media screen{
+html.opening .scene{visibility:hidden}
+html.opening .page-opening{position:fixed;inset:0;z-index:2;display:grid;align-content:center;justify-items:center;background:radial-gradient(ellipse at 35% 28%,#f6eed9,var(--sheet) 72%,#dbceb0);color:var(--ink);font:italic 18px/1.5 Georgia,serif}
+}
+.page-opening p{margin:18px 0 6px}
+.page-opening button{border:0;background:transparent;padding:6px 12px;color:var(--indigo);font:14px Georgia,serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.opening-book{display:flex;width:68px;height:40px;filter:drop-shadow(0 2px 1px #30241a38)}
+.opening-book::before,.opening-book::after{content:"";flex:1;border:1px solid #786447;background:repeating-linear-gradient(to bottom,#9b8561 0 1px,transparent 1px 5px) center/64% 48% no-repeat,#f7efd9}
+.opening-book::before{border-radius:3px 8px 0 2px;transform:skewY(8deg)}
+.opening-book::after{border-radius:8px 3px 2px 0;transform:skewY(-8deg);transform-origin:left center;background:linear-gradient(var(--verm),var(--verm)) 28% 27%/5px 6px no-repeat,repeating-linear-gradient(to bottom,#9b8561 0 1px,transparent 1px 5px) center/64% 48% no-repeat,#f2e7cb}
+@media (prefers-reduced-motion:no-preference){.opening-book::after{animation:turn-leaf 1.7s ease-in-out infinite alternate}@keyframes turn-leaf{to{transform:perspective(100px) rotateY(-28deg) skewY(-8deg)}}}
+/* The scene is everything the program draws: the desk and the sheet on it. Its strips lie behind the text. */
+.scene{position:relative;z-index:0;display:flow-root;min-height:100vh}
+.strips{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.desk{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0}
+.strip{position:absolute;visibility:hidden}
+.strip.on{visibility:visible}
+.strip.soft:not(.on){visibility:visible;background:linear-gradient(var(--sheet),var(--sheet)) var(--paper-box) no-repeat}
+.strip.soft.covered{visibility:hidden}
+.desk.on{opacity:1}
+/* The desk of baked wood: a coarse picture of all of it, and full pictures in strips as their tiles come. */
+.far,.dk{position:absolute;opacity:0}
+.far{left:0;top:0;width:100%;height:100%}
+.dk{transition:opacity .35s ease-out}
+.far.on,.dk.on{opacity:1}
+/* The lamp stays where it is while the page slides under it. Nearest it (up and to the left) the desk is as its tiles are lit; from there its light only falls away, gently, with distance. Nothing is made brighter, and the sheet is not touched: the program lays this between the desk and the sheet. */
+.pool{display:none}
+.scene.live .pool{display:block;position:fixed;inset:0;pointer-events:none;z-index:0;mix-blend-mode:multiply;background:radial-gradient(150% 140% at 18% 4%,#fff 0%,rgb(224,204,189) 30%,rgb(204,178,158) 62%,rgb(184,153,133) 100%)}
+/* The leaf's own box is the sheet's nominal rectangle; --over is how far the sheet runs on past it at the sides. */
+.leaf{--over:0px;--margin-right:clamp(44px,8vw,96px);max-width:630px;margin:44px auto;padding:78px clamp(44px,8vw,96px) 136px clamp(58px,11vw,138px);background:var(--sheet);box-shadow:0 1px 1px rgba(0,0,0,.5),5px 9px 22px rgba(0,0,0,.45)}
+article{position:relative;z-index:1;font:var(--size)/var(--lead) "Stonebrook",Georgia,serif;color:var(--ink);overflow-wrap:break-word}
+::selection{background:rgba(180,48,29,.22)}
+header{position:relative;margin:0}
+.date{margin:0;font-style:italic;font-size:.8em;color:var(--verm);--hue:0}
+h1{font:400 45px/calc(2*var(--lead)) "Stonebrook Roman",Georgia,serif;letter-spacing:.01em;margin:0}
+p{margin:0 0 var(--lead)}
+h2,h3,h4{position:relative;font:400 1.05em/var(--lead) "Stonebrook Roman",Georgia,serif;letter-spacing:.04em;margin:0 0 var(--lead);padding-top:var(--lead);color:var(--verm);--hue:0}
+.hd{color:inherit;--hue:inherit}
+.hd::before{content:"\00a7";position:absolute;right:100%;margin-right:.4em;font:400 .9em Georgia,serif;line-height:var(--lead);color:var(--verm);opacity:0;transition:opacity .15s}
+.hd:hover::before,.hd:focus-visible::before{opacity:.6}
+em{font-style:italic}
+strong{font-weight:400;-webkit-text-stroke:.8px currentColor}
+code{font:inherit}
+a{color:var(--indigo);--hue:1;text-decoration:none}
+a:focus-visible{outline:1.5px solid var(--indigo);outline-offset:3px;border-radius:2px}
+sup{line-height:0;font-size:.62em}
+sup a{color:var(--verm);--hue:0;padding:0 1px}
+blockquote{position:relative;margin:0 0 var(--lead) 1.5em;font-style:italic}
+.quote-rule{position:absolute;left:-.77em;top:.22em;bottom:.22em;width:2px;background:var(--verm);opacity:.74;clip-path:polygon(40% 0,100% 1%,70% 56%,95% 98%,25% 100%,0 97%,18% 45%,0 2%)}
+blockquote em{font-style:normal}
+ol,ul{margin:0 0 var(--lead);padding:0;list-style:none}
+li{padding-left:1.7em;text-indent:-1.7em}
+.mk{display:inline-block;width:1.7em;text-indent:0;color:var(--verm);--hue:0}
+/* Between passages: three pen dots. Under the title and over the notes: a pen rule. */
+hr{border:0;height:var(--lead);width:45px;margin:0 auto var(--lead);background:radial-gradient(circle,var(--verm) 0 1.2px,transparent 1.8px) 50% 50%/15px 100% repeat-x}
+hr.pen{width:42%;height:1.5px;margin:calc(.5*var(--lead) - 1px) 0 calc(.5*var(--lead) - .5px);background:var(--verm)}
+/* The initial: the paragraph's first letter in a box of its own, and the words after it in small capitals. */
+.initial{float:left;color:var(--verm);--hue:0;letter-spacing:normal}
+p.first .initial{box-sizing:border-box;width:1em;height:1em;text-align:center;font:400 120px/98px "Rowanbeck Uncial",Georgia,serif;padding:13px 0 9px;margin:5px 14px 0 0;background:var(--ground);box-shadow:inset 0 0 0 1.5px var(--ink),inset 0 0 0 4.5px var(--ground),inset 0 0 0 5.5px var(--ink)}
+.lead{font-family:"Stonebrook Roman",Georgia,serif;font-size:.8em;letter-spacing:.06em}
+/* A later passage opens with a smaller initial; the text ends with a tailpiece. */
+/* (red letters and blue by turns, as the pen draws them) */
+p.versal .initial{font:400 58px/51px "Rowanbeck Uncial",Georgia,serif;padding:5px 0 0;margin:2px 11px 0 0}
+p.versal.b .initial{color:var(--azure);--hue:1}
+hr.tail{width:200px;height:124px;margin:0 auto;background:none}
+.notes{font-size:.78em;line-height:24px;margin-top:var(--lead)}
+.notes hr.pen{width:24%;margin:0 0 var(--lead)}
+.notes ol{margin:0}
+.notes li{margin-bottom:12px;padding-left:2em;text-indent:-2em}
+.notes .mk{width:2em}
+.notes li:target{outline:1px solid #907353;outline-offset:4px}
+.inspect-ink,.end-tools,.loupe-rail,.lens-bar,.ink-lens{display:none}
+.inspect-short{display:none}
+@media screen{
+  html.can-inspect.reader-tools .end-tools{display:block;position:relative;z-index:1;text-align:center;height:0}
+  html.can-inspect.reader-tools .inspect-ink{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:2px 4px;border:0;background:transparent;color:var(--indigo);font:italic calc(var(--size) * .9)/1.2 "Stonebrook",Georgia,serif;cursor:zoom-in}
+  .end-tools .inspect-ink{transform:translateY(14px)}
+  header .inspect-ink{position:absolute;right:0;top:-4px}
+  /* The glass stays in reach. When neither written button is on screen (reader.js), a small one
+     floats in the sheet's right margin: a rail of no height that keeps to the top of the window. */
+  html.can-inspect.reader-tools .loupe-rail{display:flex;justify-content:flex-end;position:sticky;top:14px;z-index:3;height:0;margin-right:calc(2px - var(--margin-right));pointer-events:none}
+  html.can-inspect.reader-tools .inspect-ink.afloat{flex:none;justify-content:center;width:38px;height:38px;min-height:0;padding:0;border:1px solid #917958;border-radius:50%;background:#f4ebd6;box-shadow:0 2px 8px #31231b44;opacity:0;visibility:hidden;transition:opacity .18s linear,visibility 0s linear .18s}
+  html.loupe-afloat.can-inspect.reader-tools .inspect-ink.afloat{pointer-events:auto;opacity:1;visibility:visible;transition:opacity .18s linear}
+  html.can-inspect.reader-tools .inspect-ink.afloat[aria-pressed="true"]{background:#e6d8b8;box-shadow:inset 0 1px 4px #31231b66}
+  .inspect-ink.afloat img{width:26px;height:26px}
+  .inspect-ink img{display:block;flex:none}
+  .inspect-ink:focus-visible,.lens-bar button:focus-visible{outline:2px solid var(--indigo);outline-offset:3px}
+  .lens-bar:not([hidden]){position:fixed;z-index:5;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:14px;white-space:nowrap;padding:4px 5px 4px 14px;border:1px solid #917958;border-radius:24px;background:#f4ebd6;color:var(--ink);box-shadow:0 2px 8px #31231b44;font:14px Georgia,serif}
+  .lens-bar button{min-height:36px;color:var(--indigo);font:inherit;cursor:pointer;padding:0 12px;border:0;border-left:1px solid #ab997b;background:transparent}
+  .ink-lens:not([hidden]){
+    --diameter:min(clamp(244px,calc(200px + 13vw),352px),calc(100vw - 16px),calc(100vh - 76px - env(safe-area-inset-bottom)));
+    --available:calc(100dvh - 76px - env(safe-area-inset-bottom));
+    position:fixed;z-index:4;left:0;top:0;display:block;width:var(--diameter);height:var(--diameter);max-width:var(--available);max-height:var(--available);
+    box-sizing:border-box;border:5px solid transparent;border-radius:50%;overflow:hidden;touch-action:none;cursor:grab;
+    background:linear-gradient(var(--sheet),var(--sheet)) padding-box,conic-gradient(from -58deg,#e2ca95,#ae9059 17%,#715936 31%,#b79a65 46%,#76603e 67%,#b8a075 89%,#e2ca95) border-box;
+    box-shadow:0 0 0 1px #5a4931,0 1px 0 2px #b9a27d,3px 9px 20px #2d201b50
+  }
+  .ink-lens:active{cursor:grabbing}
+  .ink-lens canvas{display:block;width:100%;height:100%}
+}
+@media screen and (min-width:1000px){
+  .leaf.with-notes{--note-width:clamp(168px,16vw,218px);--note-gap:32px;--margin-right:calc(var(--note-gap) + var(--note-width) + 40px);padding-left:clamp(72px,8vw,112px);padding-right:calc(var(--note-gap) + var(--note-width) + 40px)}
+  .with-notes article{display:grid;grid-template-columns:100% var(--note-width);column-gap:var(--note-gap);align-items:start}
+  .with-notes article>:not(.notes){grid-column:1;grid-row:var(--note-row,auto) / span var(--note-span,1)}
+  .notes,.notes ol{display:contents}
+  .notes hr{display:none}
+  .notes li{grid-column:2;grid-row:var(--note-row);box-sizing:border-box;width:var(--note-width);padding-left:1.25em;text-indent:-1.25em;margin:0 0 15px;font:17px/22px "Stonebrook",Georgia,serif;overflow-wrap:anywhere}
+  .notes .mk{width:1.25em}
+  .with-notes article.placed-notes{display:block;padding-bottom:var(--note-overhang,0px)}
+  .placed-notes .notes li{position:absolute;left:calc(100% + var(--note-gap));top:var(--note-top,0px)}
+}
+/* Code is set as it stands, in type, beside the scribe's work rather than in it: the program draws no ink for it. */
+pre{margin:0 0 var(--lead);padding:6px 0 6px 1.1em;border-left:1.5px solid rgba(180,48,29,.5);overflow-x:auto;font:13.5px/20px ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--ink);white-space:pre;tab-size:4}
+pre code{font:inherit}
+/* What a post embeds as HTML stands as it is. */
+.raw{margin:0 0 var(--lead)}
+.raw button{font:inherit;color:var(--ink);background:none;border:1.5px solid var(--ink);border-radius:3px;padding:0 .6em;margin-right:.6em;cursor:pointer}
+/* Over the title, the way back to the contents. */
+.home{margin:0;font:400 .8em/var(--lead) "Stonebrook Roman",Georgia,serif;letter-spacing:.06em}
+/* The contents open with a few words beside the initial, and go on below it. */
+.intro{min-height:calc(4*var(--lead))}
+/* The contents: each writing by its title, and when it was written under it. */
+.toc li{padding-left:0;text-indent:0;margin:0 0 var(--lead)}
+.toc .when{display:block;font-style:italic;font-size:.8em;color:var(--verm);--hue:0}
+/* Where the program has drawn the ink, the page's own text steps back: still there to select, search and follow. */
+.ink,.ink *{color:transparent!important}
+.ink::selection,.ink *::selection{color:transparent;background:rgba(180,48,29,.22)}
+p.first.ink .initial{background:transparent;box-shadow:none}
+hr.ink{background:none}
+@media (max-width:700px){
+.scene.live .pool{display:none}
+:root{--lead:30px;--size:22px}
+.leaf{--over:14px;--margin-right:16px;max-width:none;margin:10px 0 12px;padding:40px 16px 76px 21px;box-shadow:none}
+h1{font-size:35px}
+p.first .initial{font-size:88px;line-height:71px;padding:11px 0 6px;margin:5px 11px 0 0}
+p.versal .initial{font-size:49px;line-height:44px;padding:3px 0 0;margin:2px 9px 0 0}
+pre{font-size:12px;line-height:18px;padding-left:.8em}
+html.can-inspect.reader-tools .loupe-rail{top:calc(100vh - 66px);top:calc(100dvh - 66px);margin-right:calc(10px - var(--margin-right))}
+html.can-inspect.reader-tools .inspect-ink.afloat{width:44px;height:44px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:370px){
+  header .inspect-label{display:none}
+  header .inspect-short{display:inline}
+  header .home{padding-right:80px}
+}
+@media print{.strips,.pool{display:none!important}.ink,.ink *{color:revert!important}.leaf{box-shadow:none;margin:0;padding:0}.notes li{break-inside:avoid}}
+</style>
+<script>
+function readNow() {
+  if (document.documentElement.classList.replace("opening", "reading-text")) {
+    window.dispatchEvent(new Event("scriptorium-read"));
+  }
+}
+const pageProgram = window.WebAssembly && window.WebGL2RenderingContext && fetch("/pkg/page_bg.wasm").catch(() => null);
+if (pageProgram) {
+  document.documentElement.classList.add("opening");
+  window.scriptoriumOrnaments = fetch("ornaments.bin").catch(() => null);
+  setTimeout(readNow, 10000);
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ELQ40R6NTG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-ELQ40R6NTG');</script>
+</head>
+<body>
+<div class="page-opening">
+<span class="opening-book" aria-hidden="true"></span>
+<p role="status">Opening the page&hellip;</p>
+<button type="button" onclick="readNow()">Read now</button>
+</div>
+<div class="scene">
+<div class="pool" aria-hidden="true"></div>
+<main class="leaf" data-seed="3210703881" data-age="0.0000" data-ornaments="ornaments.bin" data-desk="/desk/">
+<div class="loupe-rail"><button type="button" class="inspect-ink afloat" aria-label="Inspect the ink" aria-controls="manuscript-lens" aria-pressed="false"><img src="/pkg/ink-loupe.webp" width="30" height="30" alt="" draggable="false"></button></div>
+<article>
+<header>
+<p class="home"><a href="/">Elliot Bonneville</a></p>
+<p class="date"><time datetime="2026-11-28">The twenty-eighth of November, 2026</time></p>
+<h1>A $715 Painting</h1>
+<hr class="pen" aria-hidden="true">
+<button type="button" class="inspect-ink" aria-label="Inspect the ink" aria-controls="manuscript-lens" aria-pressed="false"><img src="/pkg/ink-loupe.webp" width="30" height="30" alt="" draggable="false"><span class="inspect-label">Inspect the ink</span><span class="inspect-short">Loupe</span></button></header>
+<p class="first"><span class="lead"><span class="initial">T</span>his picture cost</span> about $715. That's what the Fable 5.2 tokens come to at API list prices, for the two sittings it took Claude Code to paint it, with ten painter agents and 350 saved iterations.</p>
+<p>There's no image model anywhere in it. Every version is a Python program that puts brush strokes onto a simulated sheet one at a time, and I didn't write a line of the Python.</p>
+<div class="raw">
+<style>
+/* The post's pictures, framed in the scribe's own inks.
+   On the sheet: each plate sits directly on the vellum inside a hand-ruled double border —
+   iron-gall outer frame with shaded penman's corner curls and vermilion berries, and a fine
+   vermilion inner hairline echoing the illuminated initial (plates.js draws the penwork in
+   multiply blend so the vellum grain and ruled lines show through). The caption under it is
+   an ordinary line of the post, so the pen writes it, and its plate number opens the viewer.
+   On the desk (plates.js turns this on when the window leaves room beside the sheet): the
+   wood studies come off the sheet onto the mahogany as loose laid-rag folio sheets ruled in
+   the same iron-gall and vermilion inks, shaded under the room's upper-left lamp. */
+.raw:has(> figure.pl) { position: relative; padding: 0; margin-bottom: 14px; }
+/* ---- the plate on the sheet (ink directly on the vellum) ---------------------------------- */
+figure.pl {
+  position: relative;
+  margin: 0;
+  padding: 13px;
+  background: transparent;
+  scroll-margin-top: 80px;
+}
+.pl-rule {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+  mix-blend-mode: multiply;
+  z-index: 2;
+}
+.pl .row { position: relative; z-index: 1; display: grid; gap: 13px; grid-template-columns: 1fr; }
+.pl.two .row, .pl.four .row { grid-template-columns: 1fr 1fr; }
+.pl.three .row { grid-template-columns: 1fr 1fr 1fr; gap: 11px; }
+.pl a { display: block; line-height: 0; cursor: zoom-in; }
+.pl a:focus-visible { outline: 2px solid var(--indigo); outline-offset: 5px; }
+.pl img, .pl video {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  background: #2b211a;
+  box-shadow: 0 0 0 .5px rgba(43, 33, 26, .28), 0 1px 4px rgba(48, 34, 20, .12);
+  /* clean double-rule fallback before plates.js draws the hand-inked border */
+  outline: 1px solid rgba(43, 33, 26, .48);
+  outline-offset: 3px;
+  transition: filter .18s ease-out;
+}
+figure.pl.pl-inked img, figure.pl.pl-inked video { outline: none; }
+.pl a:hover img { filter: contrast(1.03) brightness(1.02); }
+.pl-num { display: none; }
+/* the caption the pen writes under the plate: a smaller hand, set close beneath it */
+.raw:has(> figure.pl) + p { font-size: .8em; line-height: 24px; margin-top: -2px; }
+@media (max-width: 560px) {
+  figure.pl { padding: 10px; }
+  .pl .row { gap: 10px; }
+  .pl.three .row { grid-template-columns: 1fr; }
+}
+/* ---- loose inked folio plates on the mahogany desk ---------------------------------------- */
+.raw:has(> figure.pl.loose) { position: static; margin: 0; padding: 0; height: 0; }
+.raw:has(> figure.pl.loose) + p { margin-top: 0; }
+figure.pl.loose {
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+  padding: 18px 18px 40px;
+  border-radius: 1px;
+  background-color: #d8cab0;
+  background-image: var(--pl-grain, none), linear-gradient(154deg, #e1d4ba 0%, #d7c9ad 54%, #c9b999 100%);
+  background-size: 192px 192px, 100% 100%;
+  transform: rotate(var(--tilt, 0deg));
+  box-shadow:
+    inset 0 0 18px rgba(84, 58, 32, .10),
+    inset 0 1px 0 rgba(255, 249, 234, .38),
+    inset 1px 0 0 rgba(255, 249, 234, .24),
+    inset 0 -1px 0 rgba(48, 32, 18, .28),
+    inset -1px 0 0 rgba(48, 32, 18, .22),
+    0 1px 2px rgba(6, 3, 1, .64),
+    4px 8px 16px rgba(6, 3, 1, .50),
+    11px 20px 36px rgba(5, 2, 1, .34);
+  transition: transform .22s ease-out, box-shadow .22s ease-out;
+}
+figure.pl.loose.four { padding: 15px 15px 36px; }
+/* lamp falloff across the desk: left sits nearer the upper-left lamp; right sits deeper in shadow */
+figure.pl.loose::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  mix-blend-mode: multiply;
+  background: linear-gradient(132deg, rgba(255, 250, 240, .02) 0%, rgba(208, 182, 158, .22) 100%);
+  transition: opacity .22s ease-out;
+}
+figure.pl.loose[data-side="r"]::after {
+  background: linear-gradient(126deg, rgba(210, 184, 160, .30) 0%, rgba(174, 144, 122, .48) 100%);
+}
+figure.pl.loose:hover, figure.pl.loose.pl-hl {
+  transform: rotate(var(--tilt, 0deg)) translateY(-3px);
+  box-shadow:
+    inset 0 0 18px rgba(84, 58, 32, .08),
+    inset 0 1px 0 rgba(255, 249, 234, .44),
+    inset 1px 0 0 rgba(255, 249, 234, .28),
+    inset 0 -1px 0 rgba(48, 32, 18, .28),
+    inset -1px 0 0 rgba(48, 32, 18, .22),
+    0 2px 3px rgba(6, 3, 1, .62),
+    6px 12px 22px rgba(6, 3, 1, .50),
+    15px 26px 46px rgba(5, 2, 1, .34);
+}
+figure.pl.loose:hover::after, figure.pl.loose.pl-hl::after { opacity: .72; }
+.pl.loose .row { grid-template-columns: 1fr; gap: 13px; }
+.pl.loose.four .row { grid-template-columns: 1fr 1fr; gap: 11px; }
+figure.pl.loose .pl-num {
+  display: block;
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 12px;
+  z-index: 3;
+  text-align: center;
+  font: 400 14px/1 "Stonebrook Roman", Georgia, serif;
+  letter-spacing: .09em;
+  color: #8f2d1c;
+  opacity: .88;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+figure.pl.loose.four .pl-num { bottom: 10px; font-size: 13.5px; }
+@media (prefers-reduced-motion: reduce) {
+  figure.pl.loose, figure.pl.loose::after, .pl img, .pl video { transition: none; }
+}
+</style>
+</div>
+<div class="raw">
+<figure class="pl" id="plate-i" data-plate="I"><div class="row" style="max-width:460px;margin:0 auto"><video src="media/the-making.mp4" poster="media/the-making-poster.jpg" width="720" height="900" controls playsinline preload="none" aria-label="The making of the picture: the first attempt painted stroke by stroke, then every iteration and the note that caused it, ending on the finished heart"></video></div></figure>
+</div>
+<p><a href="#plate-i">Plate I.</a> <em>The whole thing in a minute and a half: every note I sent, every iteration that followed, and the running cost. The music is Gregorian chant sung by The Tudor Consort (CC BY 3.0).</em></p>
+<h3 id="what-it-cost"><a class="hd" href="#what-it-cost">What it cost</a></h3>
+<p>Ten painter agents account for $539 of the $715, and the agent directing them for the other $176. Together they wrote 5.7 million output tokens, more than half of them thinking, and reread 775 million tokens of their own context from cache.</p>
+<p>Nearly all of it went on the first day. That Friday afternoon five agents were each writing a painter from scratch at the same time, then five more were reworking the winner, and the bill stood at $634 when I stopped at half past six. The whole of Saturday, which is when the picture started looking like something a person made, added $81.</p>
+<div class="raw">
+<figure class="pl" id="plate-ii" data-plate="II"><div class="row"><a href="media/cost-full.jpg" data-w="2400" data-h="1350"><img src="media/cost.jpg" width="1400" height="788" alt="A chart of cumulative cost over two sittings: a steep climb to $634 on Friday afternoon, then a nearly flat line through Saturday to $715. Tick marks under the axis show when each of my notes was sent, and two circles mark where the usage limit was hit." loading="lazy" decoding="async"></a></div></figure>
+</div>
+<p><a href="#plate-ii">Plate II.</a> <em>Cost over the two sittings, with my notes marked along the bottom.</em></p>
+<p>Those are API prices. I'm on a subscription, so what I paid was the plan plus resets: I hit the Fable limit twice, once on Friday and then the weekly one on Saturday, and reset both times to keep going.</p>
+<h3 id="how-its-painted"><a class="hd" href="#how-its-painted">How it's painted</a></h3>
+<p>The strokes taper, carry two tones, streak, and run out of paint as they go. The lilies are small 3D surfaces, so each trumpet faces its own way, and then they're painted over in washes and strokes like everything else. The very first picture is about 2,500 strokes.</p>
+<p>It's a Chaste Heart of Joseph. We'd found prints of the Immaculate Heart of Mary and the Sacred Heart of Jesus for one wall, and wanted a third to match before we bought them.</p>
+<div class="raw">
+<figure class="pl three" id="plate-iii" data-plate="III"><div class="row"><a href="media/mary-full.jpg" data-w="950" data-h="1356"><img src="media/mary.jpg" width="950" height="1356" alt="The Immaculate Heart of Mary print: a red heart ringed with roses and pierced by swords, in a pink oval on a green ground, inside a dark border of painted flowers." loading="lazy" decoding="async"></a><a href="media/jesus-full.jpg" data-w="867" data-h="1159"><img src="media/jesus.jpg" width="867" height="1159" alt="The Sacred Heart of Jesus chromolithograph: a dark red heart in a crown of thorns with a cross in its flames, gold rays, lilies and wheat on either side, a garland of roses and a caption below." loading="lazy" decoding="async"></a><a href="media/joseph-full.jpg" data-w="1800" data-h="2400"><img src="media/joseph.jpg" width="1000" height="1333" alt="The Chaste Heart of Joseph as it stands: a red heart with a fire rising from its neck and a wreath of white lilies round it, between two tall sheaves of lilies tied with a powder-blue bow, on a gold ground inside a blue border." loading="lazy" decoding="async"></a></div></figure>
+</div>
+<p><a href="#plate-iii">Plate III.</a> <em>The two prints we found (a modern painting, and a chromolithograph by P. A. Kemper of Dayton, Ohio), and the third heart as it stands now.</em></p>
+<h3 id="five-painters"><a class="hd" href="#five-painters">Five painters</a></h3>
+<p>The first picture was loose gouache, and it was wrong. It looked sloppy where the prints look deliberate, and modern where they look old. The second went flat and outlined and heavily aged, which was further off still.</p>
+<div class="raw">
+<figure class="pl four" id="plate-iv" data-plate="IV"><div class="row"><a href="media/try-1-full.jpg" data-w="1500" data-h="2001"><img src="media/try-1.jpg" width="700" height="934" alt="The first try in twilight blue: a small flaming heart inside an oval wreath of leaves and white flowers, on loosely brushed dark blue." loading="lazy" decoding="async"></a><a href="media/try-2-full.jpg" data-w="1500" data-h="2001"><img src="media/try-2.jpg" width="700" height="934" alt="The first try in saffron: the same wreath on brushed golden yellow with a purple border." loading="lazy" decoding="async"></a><a href="media/try-3-full.jpg" data-w="1500" data-h="2001"><img src="media/try-3.jpg" width="700" height="934" alt="The second try in antique blue: flat white lilies round a flat red heart on a dusty blue ground, with a blackletter banner." loading="lazy" decoding="async"></a><a href="media/try-4-full.jpg" data-w="1500" data-h="2001"><img src="media/try-4.jpg" width="700" height="934" alt="The second try in rosewood: the same design on a faded rose-brown ground." loading="lazy" decoding="async"></a></div></figure>
+</div>
+<p><a href="#plate-iv">Plate IV.</a> <em>The first two tries, two colourways of each.</em></p>
+<p>So I asked for something else. Look at the two prints, work out what they have in common, and start again from scratch five different ways, with different layouts and different styles. Claude Code sent out five Fable agents. Each one wrote its own painter, between 2,000 and 3,200 lines of Python, and ran its own loop of rendering, looking and fixing before anything came back to me.</p>
+<div class="raw">
+<figure class="pl" id="plate-v" data-plate="V"><div class="row"><a href="media/five-full.jpg" data-w="2400" data-h="1350"><img src="media/five.jpg" width="1400" height="788" alt="Five pictures side by side: a chromolithograph-style heart in sprays of lilies, a folk-painted medallion with a dark border, an arched shrine in terracotta and rose, a lily sheaf on pale yellow, and a lace holy card in blue and white." loading="lazy" decoding="async"></a></div></figure>
+</div>
+<p><a href="#plate-v">Plate V.</a> <em>The five as they first came back: chromolitho sprays, folk medallion, arched shrine, lily sheaf, lace card.</em></p>
+<h3 id="taste"><a class="hd" href="#taste">Taste</a></h3>
+<p>Most of my notes from there on were small. One painter's lettering had vertical streaks running across the letters, which made no sense for a brush, so every texture since then follows the way a brush would move over that shape. Joseph's staff stood behind the heart in the lily sheaf and made it look like it was mounted on a rod, so it went. The grounds kept drifting toward beige, and we like colour.</p>
+<p>Every round went onto one page with a slider through all the iterations, and I sent it to my wife.</p>
+<p>One note was closer to theology than taste. The three hearts have to hang at the same height, because a heart set higher than the others looks more glorified. Mary's heart is centred 47.3% of the way down her picture and Jesus's at 48.7%. Joseph's is at 47.7%.</p>
+<div class="raw">
+<figure class="pl" id="plate-vi" data-plate="VI"><div class="row"><a href="media/level-full.jpg" data-w="2400" data-h="1350"><img src="media/level.jpg" width="1400" height="788" alt="The three pictures side by side with a dashed gold line running through the centres of all three hearts." loading="lazy" decoding="async"></a></div></figure>
+</div>
+<p><a href="#plate-vi">Plate VI.</a> <em>Level.</em></p>
+<p>We chose the lily sheaf. We liked it, and we wanted to love it, so it got five variations, each changing one idea. The lush bouquet won. It got fuller, lost its pink and blue flowers, and grew three much richer siblings (an illuminated page, a thousand flowers, gold filigree) that we ended up setting aside.</p>
+<div class="raw">
+<figure class="pl" id="plate-vii" data-plate="VII"><div class="row"><a href="media/variations-full.jpg" data-w="2400" data-h="1350"><img src="media/variations.jpg" width="1400" height="788" alt="Five variations of the lily sheaf: deeper and richer, on a blue ground, with a painted border, as a lush bouquet (marked as picked), and with a crown and cross." loading="lazy" decoding="async"></a></div></figure>
+</div>
+<p><a href="#plate-vii">Plate VII.</a> <em>The lily sheaf, five ways.</em></p>
+<p>My wife wasn't sold on the powder blue. Claude repainted the ribbon and border four ways at the same lightness, checking each colour in Lab so it wouldn't fight the gold, the leaves or the red. We chose Iris. The next afternoon I looked at the finished picture in Iris and asked for the powder blue back.</p>
+<div class="raw">
+<figure class="pl" id="plate-viii" data-plate="VIII"><div class="row"><a href="media/blue-full.jpg" data-w="2400" data-h="1350"><img src="media/blue.jpg" width="1400" height="788" alt="The same picture five times with the ribbon and border in powder blue, sapphire, iris, amethyst and orchid." loading="lazy" decoding="async"></a></div></figure>
+</div>
+<p><a href="#plate-viii">Plate VIII.</a> <em>Powder blue, sapphire, Iris, amethyst, orchid. Powder blue won in the end.</em></p>
+<h3 id="more-human"><a class="hd" href="#more-human">More human</a></h3>
+<p>Then the actual problem. People kept picking it out as AI art, so I asked for it to look far more human, and old.</p>
+<p>What came back wasn't a filter. The finish is three passes over the painting. A grade takes pure whites toward cream. A hand pass wobbles the ruled lines, lays hatching that follows the form, varies how loaded the brush is, mottles the washes and adds tooth from the paper. Light ageing comes last, and it's kept off the heart and the fire.</p>
+<div class="raw">
+<figure class="pl four" id="plate-ix" data-plate="IX"><div class="row"><a href="media/bow-before-full.jpg" data-w="700" data-h="600"><img src="media/bow-before.jpg" width="700" height="600" alt="The blue bow straight out of the painter: smooth, even colour with crisp edges." loading="lazy" decoding="async"></a><a href="media/bow-after-full.jpg" data-w="700" data-h="600"><img src="media/bow-after.jpg" width="700" height="600" alt="The same bow after the finish: visible brushstrokes along each loop, softer edges, a mottled gold ground." loading="lazy" decoding="async"></a><a href="media/corner-before-full.jpg" data-w="700" data-h="700"><img src="media/corner-before.jpg" width="700" height="700" alt="The top-left corner of the border straight out of the painter: crisp blue band with white flowers and a gold scroll." loading="lazy" decoding="async"></a><a href="media/corner-after-full.jpg" data-w="700" data-h="700"><img src="media/corner-after.jpg" width="700" height="700" alt="The same corner after the finish: hatching in the blue, slightly softened edges, a warmer and more uneven ground." loading="lazy" decoding="async"></a></div></figure>
+</div>
+<p><a href="#plate-ix">Plate IX.</a> <em>The bow and a corner of the border, straight out of the painter and after the finish.</em></p>
+<p>The hand pass also moved the drawing itself around, and I pulled that back three times: less wobble at the sides, then the whole picture steadied by about 80%, then more. The brushwork and the paper were what I liked. The lines could stay where they were drawn.</p>
+<h3 id="the-heart"><a class="hd" href="#the-heart">The heart</a></h3>
+<p>The heart took the most rounds. Its first brushstrokes were too bold and separate, and I asked for them to be blended the way a painter would blend them, not smoothed digitally. It simulated a bristle brush drawn across the strokes and then along them, each bristle laying down paint and picking up whatever it crossed. They were still streaks, and I asked for the streaks to go.</p>
+<p>Then four ways to paint it: soft, more realistic, flat and folk, glowing from inside. I took the realistic one. Then the shape was too classic and too perfect, so three lopsided outlines with everything else identical to the pixel. I picked the leaning one, reversed, on one condition: it couldn't look like a heart sitting in front of a pipe.</p>
+<p>In both prints the neck grows out of the heart. Ours was a tube standing in front of it. Now the heart and its neck share one outline, which is inflated into one rounded form by solving a Poisson equation over it, and lit as one thing.</p>
+<div class="raw">
+<figure class="pl two" id="plate-x" data-plate="X"><div class="row"><a href="media/neck-before-full.jpg" data-w="1280" data-h="1240"><img src="media/neck-before.jpg" width="700" height="678" alt="The heart before: a separate red tube with a lip stands in front of the cleft between the two lobes." loading="lazy" decoding="async"></a><a href="media/neck-after-full.jpg" data-w="1280" data-h="1240"><img src="media/neck-after.jpg" width="700" height="678" alt="The heart after: the neck rises out of the heart&#x27;s shoulders as one rounded form, with the fire coming from its mouth." loading="lazy" decoding="async"></a></div></figure>
+</div>
+<p><a href="#plate-x">Plate X.</a> <em>The neck, before and after.</em></p>
+<p>The last round was the fire, which now rises only from the neck, redrawn three ways. A thin cross on an M stands in the middle of the flames, which part round it. The first version sat on top like a hat. The lilies on the heart became a wreath that goes round it and behind it, where before they stuck far out to the sides.</p>
+<p>Somewhere in there I also asked for an editor, and got a local web page with 61 controls (the height of the fire, how many flowers, how soft the edges are) so we can change things ourselves.</p>
+<div class="raw">
+<figure class="pl" id="plate-xi" data-plate="XI"><div class="row"><video src="media/brushwork.mp4" poster="media/brushwork-poster.jpg" width="1280" height="720" controls playsinline preload="none" aria-label="A slow pan over the finished picture at print size: the heart and fire, the lilies, the bow and the lettering on the ribbon"></video></div></figure>
+</div>
+<p><a href="#plate-xi">Plate XI.</a> <em>At print size, 3600 by 4800.</em></p>
+<h3 id="where-it-stands"><a class="hd" href="#where-it-stands">Where it stands</a></h3>
+<p>We haven't picked the fire.</p>
+<div class="raw">
+<figure class="pl three" id="plate-xii" data-plate="XII"><div class="row"><a href="media/fire-upright-full.jpg" data-w="1800" data-h="2400"><img src="media/fire-upright.jpg" width="700" height="933" alt="The finished picture with an upright fire rising straight from the heart&#x27;s neck." loading="lazy" decoding="async"></a><a href="media/fire-crown-full.jpg" data-w="1800" data-h="2400"><img src="media/fire-crown.jpg" width="700" height="933" alt="The finished picture with a crown-shaped fire spreading out to both sides." loading="lazy" decoding="async"></a><a href="media/fire-swept-full.jpg" data-w="1800" data-h="2400"><img src="media/fire-swept.jpg" width="700" height="933" alt="The finished picture with a fire swept to one side like a flame in a draught." loading="lazy" decoding="async"></a></div></figure>
+</div>
+<p><a href="#plate-xii">Plate XII.</a> <em>Upright, crown and swept. Each also exists with the cross.</em></p>
+<h3 id="effort"><a class="hd" href="#effort">Effort</a></h3>
+<p>I have a theory about why it read as AI art at first. I'm not sure it's right.</p>
+<p>Art is a record of human effort and human taste. The more effort you put into something, the more human it is, whatever tools you used, because more of it reflects who you are. That's the difference between AI art and real art. It's also the difference between photos and real art, and between painting and real art. Somebody mixed mud and painted it onto the wall of a cave. Somebody else scraped a calfskin into vellum and lettered a psalter on it. Neither is art because of the mud or the calfskin.</p>
+<p>By that measure the first picture was AI art in the bad sense, and the tools had nothing to do with it. There wasn't much of me in it yet.</p>
+<p>The finished one is AI-made in every literal sense. Claude wrote all the code, and the agents checked their own work hundreds of times before I saw any of it. What's mine is the notes, each one somebody looking at the last version and saying what was wrong with it: too sloppy, a heart on a rod, too much wobble, a cross worn like a hat. The chart of the money has the same shape. Friday took $634 of computing. Saturday, the day that went on making it look like a person painted it, took $81.</p>
+<div class="raw">
+<figure class="pl" id="plate-xiii" data-plate="XIII"><div class="row"><a href="media/every-full.jpg" data-w="2400" data-h="1350"><img src="media/every.jpg" width="1400" height="788" alt="A grid of about a hundred small pictures in rows, every step of the painting in order, from the first blue gouache attempt to the finished gold and blue heart." loading="lazy" decoding="async"></a></div></figure>
+</div>
+<p><a href="#plate-xiii">Plate XIII.</a> <em>Every step, in order.</em></p>
+<p><em>All 350 are laid out below. Pick a print or drag through them. The loupe works on the prints, and on the desk.</em></p>
+<div class="raw">
+<div class="jx" id="explore" data-base="media/explore/" hidden></div>
+</div>
+<div class="raw">
+<script src="media/viewer.js" defer></script><script src="media/plates.js" defer></script><script src="media/explorer.js" defer></script>
+</div>
+<hr class="tail" aria-hidden="true">
+</article>
+<div class="end-tools"><button type="button" class="inspect-ink" aria-label="Inspect the ink" aria-controls="manuscript-lens" aria-pressed="false"><img src="/pkg/ink-loupe.webp" width="30" height="30" alt="" draggable="false"><span class="inspect-label">Inspect the ink</span><span class="inspect-short">Loupe</span></button></div>
+</main>
+</div>
+<div class="ink-lens" id="manuscript-lens" aria-hidden="true" hidden><canvas width="0" height="0"></canvas></div>
+<div class="lens-bar" hidden><span>Drag or use arrow keys</span><button type="button" aria-label="Close ink loupe">Close</button></div>
+<script type="text/plain" id="desk-list"># The desk, baked: one period of it in tiles of four pictures. crates/wood/src/tiles.rs says what the lines mean, desk.glsl how the pictures are lit.
+desk 1
+period 8218
+picture colour webp 1
+picture relief jpg 1
+picture fibre webp 2
+picture finish webp 2
+set 2x 2 2 48764685
+set 1x 1 2 12513249
+col L6 -1500 298
+col L5 -1202 298
+col L4 -904 256
+col L3 -648 160
+col L2 -488 128
+col L1 -360 196
+col L0 -164 196
+col M0 32 232
+col M1 264 232
+col M2 496 232
+col R0 728 196
+col R1 924 196
+col R2 1120 128
+col R3 1248 160
+col R4 1408 256
+col R5 1664 298
+col R6 1962 298
+row 00 -64 512
+row 01 448 512
+row 02 960 512
+row 03 1472 512
+row 04 1984 512
+row 05 2496 512
+row 06 3008 512
+row 07 3520 512
+row 08 4032 512
+row 09 4544 512
+row 10 5056 512
+row 11 5568 512
+row 12 6080 512
+row 13 6592 512
+row 14 7104 512
+row 15 7616 538
+far far -1500 -64 3760 8218 118 257
+flat colour 94 47 27
+flat relief 128 127 73
+flat fibre 126 129 97
+flat finish 51 128 128
+</script>
+<script type="module">
+async function openManuscript() {
+  const [page, program] = await Promise.all([import("/pkg/page.js"), pageProgram]);
+  if (document.documentElement.classList.contains("reading-text")) return;
+  if (!program?.ok) throw new Error("Page renderer unavailable");
+  window.deskLoad = (id, url) => fetch(url).then((r) => (r.ok ? r.blob() : Promise.reject(r.status))).then((b) => createImageBitmap(b, { premultiplyAlpha: "none", colorSpaceConversion: "none" })).then((m) => page.desk_picture(id, m), () => page.desk_picture(id, null));
+  await page.default({ module_or_path: program });
+  window.scriptorium = page;
+}
+if (pageProgram) openManuscript().catch(() => document.documentElement.classList.remove("opening"));
+</script>
+</body>
+</html>
