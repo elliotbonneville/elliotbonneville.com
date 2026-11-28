@@ -4,10 +4,6 @@ date: 2026-11-28
 description: I spent $715 of Fable 5.2 getting Claude Code to paint one picture, with no image model anywhere in it. 350 iterations over two days.
 ---
 
-This picture cost about $715. That's what the Fable 5.2 tokens come to at API list prices, for the two sittings it took Claude Code to paint it, with ten painter agents and 350 saved iterations.
-
-There's no image model anywhere in it. Every version is a Python program that puts brush strokes onto a simulated sheet one at a time, and I didn't write a line of the Python.
-
 <style>
 /* The post's pictures, framed in the scribe's own inks.
    On the sheet: each plate sits directly on the vellum inside a hand-ruled double border —
@@ -137,7 +133,18 @@ figure.pl.loose.four .pl-num { bottom: 10px; font-size: 13.5px; }
 @media (prefers-reduced-motion: reduce) {
   figure.pl.loose, figure.pl.loose::after, .pl img, .pl video { transition: none; }
 }
+/* ---- the picture itself, under the title: all of it on the first screen ---- */
+figure.pl.hero { width: min(100%, max(246px, calc((100vh - 380px) * .75 + 26px))); margin: 0 auto; }
+/* (what follows it is the post's opening paragraph, not a caption) */
+.raw:has(> figure.pl.hero) { margin-bottom: 22px; }
+.raw:has(> figure.pl.hero) + p { font-size: inherit; line-height: inherit; margin-top: 0; }
 </style>
+
+<figure class="pl hero" id="the-picture"><div class="row"><a href="media/joseph-full.jpg" data-w="1800" data-h="2400"><img src="media/joseph.jpg" width="1000" height="1333" alt="The Chaste Heart of Joseph: a red heart with a fire rising from its neck and a wreath of white lilies round it, between two tall sheaves of lilies tied with a powder-blue bow, on a gold ground inside a blue border." loading="eager" decoding="async" fetchpriority="high"></a></div></figure>
+
+This picture cost about $715. That's what the Fable 5.2 tokens come to at API list prices, for the two sittings it took Claude Code to paint it, with ten painter agents and 350 saved iterations.
+
+There's no image model anywhere in it. Every version is a Python program that puts brush strokes onto a simulated sheet one at a time, and I didn't write a line of the Python.
 
 <figure class="pl" id="plate-i" data-plate="I"><div class="row" style="max-width:460px;margin:0 auto"><video src="media/the-making.mp4" poster="media/the-making-poster.jpg" width="720" height="900" controls playsinline preload="none" aria-label="The making of the picture: the first attempt painted stroke by stroke, then every iteration and the note that caused it, ending on the finished heart"></video></div></figure>
 
