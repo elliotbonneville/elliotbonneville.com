@@ -146,7 +146,7 @@ I'm experimenting with generating a profile banner using my GPUs. So far that's 
 
 Nothing here comes from an image model. Each picture is either a Python script that builds a scene in Blender, with no models, textures or photographs brought in, and renders it with Cycles, or a frame from a fluid solver and light tracer written for this. Claude Code ran all of it, and I didn't write a line of the code.
 
-The rest of this post is how each picture was built and how long it took to render.
+The rest of this post is how each picture was built and how long it took to render. There's a [thread on X](https://x.com/elliotbnvl/status/2127129092243796414) with the short version.
 
 ## The setup
 
